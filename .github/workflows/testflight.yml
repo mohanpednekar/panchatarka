@@ -62,7 +62,7 @@ jobs:
     needs: [admission, preflight]
     if: needs.admission.outputs.attempt == format('{0}', github.run_attempt) && inputs.internal_only
     # Exact protected shared capture-only workflow; no change to central admission or delivery.
-    uses: mohanpednekar/.github/.github/workflows/ios-testflight.yml@f94708a8439c9cb66b80c72b8edef6189c176ba4
+    uses: mohanpednekar/.github/.github/workflows/ios-testflight.yml@0f7d6c88359345c650ae740d55b10cb37fcf7911
     with:
       project: ios/PanchaTarka.xcodeproj
       scheme: PanchaTarka
