@@ -88,7 +88,9 @@ The [shared rules](https://github.com/mohanpednekar/.github/blob/main/PUZZLE_GAM
 - Daily boards and friend challenges have no Restart.
 - The practice clock keeps running while a hint video plays.
 - Every difficulty is open; earning higher ones needs the owner's decision.
-- No records, achievements or reminders; the streak has no week-long repair.
+- No records or achievements; the streak has no week-long repair.
+- Daily reminders are opt-in from Settings in the daily build, with no wrist tap. As in Puzzall, one is only
+  scheduled for the current day, so it arrives on days the app was opened and no daily set is finished yet.
 - The practice Today tab and friend challenges stay one narrow column on iPad; daily number pads stay with the board; no keyboard play.
 - No puzzle clearance table in `docs/`.
 

@@ -25,6 +25,7 @@ import UIKit
     var body: some View {
         PanchaLaunchContainer(ready: dailyModel.initialRefreshFinished) { hub }
             .panchaFriends()
+            .modifier(PanchaReminderSync(model: dailyModel))
     }
 
     private var hub: some View {

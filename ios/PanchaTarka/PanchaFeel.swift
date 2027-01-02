@@ -76,6 +76,10 @@ struct PanchaSettingsView: View {
                 Toggle("Haptic feedback", isOn: $haptics).panchaListRow()
                 Toggle("Sound effects", isOn: $sound).panchaListRow()
             }
+#if !PANCHATARKA_PUBLIC
+            // The public build has no daily to be reminded of.
+            PanchaReminderSection()
+#endif
         }
         .panchaListTheme()
         .navigationTitle("Settings")
