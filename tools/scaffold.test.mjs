@@ -385,7 +385,7 @@ test('cross-owner TestFlight caller forwards only four declared signing values',
   assert.ok(mapping,'Require explicit secret mapping only at pinned reusable caller');
   const expected=['ASC_KEY_ID','ASC_ISSUER_ID','ASC_KEY_P8','APPLE_TEAM_ID'];
   assert.deepEqual(mapping[1].trimEnd().split('\n').map(line=>line.trim()),expected.map(name=>name+': '+ '$'+'{{ secrets.'+name+' }}'));
-  assert.match(source,/uses: mohanpednekar\/\.github\/\.github\/workflows\/ios-testflight\.yml@f94708a8439c9cb66b80c72b8edef6189c176ba4/);
+  assert.match(source,/uses: mohanpednekar\/\.github\/\.github\/workflows\/ios-testflight\.yml@0f7d6c88359345c650ae740d55b10cb37fcf7911/);
   assert.equal((source.match(/\$\{\{ secrets\./g)||[]).length,4);
 });
 
@@ -427,7 +427,7 @@ test('capture-only pilot pins reviewed shared workflow and exact repository/work
   const source=read('.github/workflows/testflight.yml');
   assert.match(source,/^permissions:\n  contents: read\n  actions: read\njobs:/m);
   assert.match(source,/uses: mohanpednekar\/\.github\/actions\/mac-admission@9587ffd2899832e44c7748935378b3fcc6372eb5/);
-  assert.match(source,/uses: mohanpednekar\/\.github\/\.github\/workflows\/ios-testflight\.yml@f94708a8439c9cb66b80c72b8edef6189c176ba4/);
+  assert.match(source,/uses: mohanpednekar\/\.github\/\.github\/workflows\/ios-testflight\.yml@0f7d6c88359345c650ae740d55b10cb37fcf7911/);
   assert.match(source,/^      runner: xcode-27\n      min-sdk: '27'$/m);
   assert.doesNotMatch(source,/MAC_RUNNER|xlarge|macos-26/);
   assert.match(source,/^  testflight:\n    needs: \[admission, preflight\]\n    if: needs\.admission\.outputs\.attempt == format\('\{0\}', github\.run_attempt\) && inputs\.internal_only/m);
