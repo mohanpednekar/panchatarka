@@ -3,6 +3,11 @@ package com.mohanpednekar.panchatarka;
 import android.app.Activity;
 import android.os.Bundle;
 import android.view.Gravity;
+import android.view.View;
+import android.view.inputmethod.InputMethodManager;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.widget.EditText;
 import android.widget.Button;
 import android.widget.GridLayout;
 import android.widget.LinearLayout;
@@ -49,7 +54,10 @@ public final class MainActivity extends Activity {
 
         TextView title = label("PanchaTarka · पंचतर्क", 24);
         content.addView(title);
-        content.addView(label("Sarvatobhadra · सर्वतोभद्र", 20));
+        TextView squareTitle = label("Sarvatobhadra · सर्वतोभद्र", 20);
+        if (android.os.Build.VERSION.SDK_INT >= 28) squareTitle.setAccessibilityHeading(true);
+        addCatalogue(content, scroll, squareTitle);
+        content.addView(squareTitle);
         content.addView(label("Fill 1–16 once each. Rows, columns and wrapping diagonals must total 34.", 16));
 
         LinearLayout levels = new LinearLayout(this);
@@ -94,9 +102,92 @@ public final class MainActivity extends Activity {
         content.addView(keypad, new LinearLayout.LayoutParams(-1, -2));
         clear = button("Clear selected cell", () -> edit(0));
         content.addView(clear);
+        render();
+
+        store = new PracticeStore(getNoBackupFilesDir());
+        restorePractice();
+    }
+
+    /** The existing practice remains ready beneath the catalogue. Searching or
+     *  opening the list never generates a puzzle or replaces a saved board. */
+    private void addCatalogue(LinearLayout page, ScrollView scroll, TextView squareTitle) {
+        EditText search = new EditText(this);
+        search.setHint("Search puzzles");
+        search.setSingleLine(true);
+        search.setMinHeight(dp(48));
+        search.setSelectAllOnFocus(false);
+        page.addView(search);
+        TextView count = label("", 14);
+        count.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        LinearLayout results = new LinearLayout(this);
+        results.setOrientation(LinearLayout.VERTICAL);
+        boolean[] showAll = {false};
+        Button browse = button("Browse all puzzles", () -> {});
+        Button clearSearch = button("Clear search", () -> {});
+        LinearLayout tools = new LinearLayout(this);
+        tools.setOrientation(LinearLayout.HORIZONTAL);
+        tools.addView(browse, new LinearLayout.LayoutParams(0, -2, 1));
+        tools.addView(clearSearch, new LinearLayout.LayoutParams(0, -2, 1));
+        page.addView(tools);
+        page.addView(count);
+        page.addView(results);
+        Runnable update = () -> {
+            String query = search.getText().toString();
+            boolean filtering = !CatalogueSearch.matches("", query);
+            boolean expanded = showAll[0] || filtering;
+            int matches = 0;
+            for (int i = 0; i < results.getChildCount(); i++) {
+                Button row = (Button) results.getChildAt(i);
+                boolean match = CatalogueSearch.matches(row.getText().toString(), query);
+                row.setVisibility(match ? View.VISIBLE : View.GONE);
+                if (match) matches++;
+            }
+            results.setVisibility(expanded ? View.VISIBLE : View.GONE);
+            count.setVisibility(expanded ? View.VISIBLE : View.GONE);
+            count.setText(matches == 0 ? "No matching puzzles" :
+                matches + (matches == 1 ? " puzzle found" : " puzzles found"));
+            browse.setText(showAll[0] && !filtering ? "Hide puzzle list" : "Browse all puzzles");
+            clearSearch.setVisibility(query.isEmpty() ? View.GONE : View.VISIBLE);
+        };
+        populateCatalogue(results, () -> {
+            showAll[0] = false;
+            search.setText("");
+            search.clearFocus();
+            InputMethodManager keyboard = getSystemService(InputMethodManager.class);
+            if (keyboard != null) keyboard.hideSoftInputFromWindow(search.getWindowToken(), 0);
+            // Move only the viewport; the existing square state is untouched.
+            scroll.post(() -> scroll.smoothScrollTo(0, squareTitle.getTop()));
+            update.run();
+        });
+
+        browse.setOnClickListener(v -> {
+            boolean hiding = showAll[0] && CatalogueSearch.matches("", search.getText().toString());
+            showAll[0] = !hiding;
+            // A browse action shows the complete catalogue, never a stale filter.
+            search.setText("");
+            update.run();
+        });
+        clearSearch.setOnClickListener(v -> {
+            showAll[0] = false;
+            search.setText("");
+            update.run();
+        });
+        search.addTextChangedListener(new TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            public void onTextChanged(CharSequence s, int start, int before, int count) { update.run(); }
+            public void afterTextChanged(Editable s) {}
+        });
+        update.run();
+        // Do not launch the keyboard over the board on app startup.
+        page.setFocusableInTouchMode(true);
+        page.requestFocus();
+    }
+
+    private void populateCatalogue(LinearLayout content, Runnable currentPuzzle) {
         // Keep the original square route, controller and durable record.
         // Graph practice has its own non-exported Activity and files.
-        content.addView(label("More puzzles", 20));
+        Button current = button("Sarvatobhadra · सर्वतोभद्र · Pandiagonal Magic Square", currentPuzzle);
+        content.addView(current);
         Button magic = button("Bhadra Ganita · भद्रगणित · Magic Square", this::openMagic);
         magic.setAllCaps(false);
         content.addView(magic);
@@ -111,18 +202,14 @@ public final class MainActivity extends Activity {
         content.addView(mill);
         Button meru=button("Meru Prastara · मेरु प्रस्तार · Number Pyramid",this::openPyramid);
         meru.setAllCaps(false);content.addView(meru);
-        for(String[] route:new String[][]{{"pretwa","Pretwa · बिहार"},{"dashGuti","Dash Guti · वाराणसी"},{"terhuchu","Terhüchü · Nagaland"},{"tigerTrap","Bagh Bandi · বাঘ বন্দি"}}){
+        for(String[] route:new String[][]{{"pretwa","Pretwa · बिहार · Bihar · Circle-board capture tactics"},{"dashGuti","Dash Guti · वाराणसी · Varanasi · Two-triangle capture tactics"},{"terhuchu","Terhüchü · Nagaland · Angami Naga capture tactics"},{"tigerTrap","Bagh Bandi · বাঘ বন্দি · Trap the tigers"}}){
             Button capture=button(route[1],()->openLeap(route[0]));capture.setAllCaps(false);content.addView(capture);
         }
-        for(String[] route:new String[][]{{"seedCapture","Vai Lung Thlan · Mizoram"},{"ringMaze","Chakravyuha · चक्रव्यूह"}}){
+        for(String[] route:new String[][]{{"seedCapture","Vai Lung Thlan · Mizoram · Mizo seed capture"},{"ringMaze","Chakravyuha · चक्रव्यूह · Ring maze"}}){
             Button regional=button(route[1],()->openRegional(route[0]));regional.setAllCaps(false);content.addView(regional);
         }
-        content.addView(button("Pulli Kolam", () -> openGraph("loop")));
-        content.addView(button("Aadu Puli Attam", () -> openGraph("hunt")));
-        render();
-
-        store = new PracticeStore(getNoBackupFilesDir());
-        restorePractice();
+        content.addView(button("Pulli Kolam · புள்ளிக் கோலம் · Single-loop practice", () -> openGraph("loop")));
+        content.addView(button("Aadu Puli Attam · ஆடு புலி ஆட்டம் · Goat & Tiger", () -> openGraph("hunt")));
     }
 
     private void openMagic() {
