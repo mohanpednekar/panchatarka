@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs';
 const read=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
 const prefix='android/app/src/main/java/com/mohanpednekar/panchatarka/';
 const manifest=read('android/app/src/main/AndroidManifest.xml'),main=read(prefix+'MainActivity.java'),magic=read(prefix+'MagicPracticeActivity.java'),coordinator=read(prefix+'MagicPracticeCoordinator.java');
-test('normal visible More puzzles route opens genuine non-exported Bhadra Activity without changing prior routes or permissions',()=>{
-  assert.match(main,/content\.addView\(label\("More puzzles", 20\)\);\s*Button magic = button\("Bhadra Ganita · भद्रगणित · Magic Square", this::openMagic\);\s*magic\.setAllCaps\(false\);\s*content\.addView\(magic\);/);
+test('catalogue route opens genuine non-exported Bhadra Activity without changing prior routes or permissions',()=>{
+  assert.match(main,/content\.addView\(current\);\s*Button magic = button\("Bhadra Ganita · भद्रगणित · Magic Square", this::openMagic\);\s*magic\.setAllCaps\(false\);\s*content\.addView\(magic\);/);
   assert.match(main,/private void openMagic\(\) \{[\s\S]*?startActivity\(new android\.content\.Intent\(this, MagicPracticeActivity\.class\)\);\s*\}/);
   assert.match(manifest,/<activity android:name="\.MagicPracticeActivity" android:exported="false" \/>/);
   assert.match(manifest,/<activity android:name="\.GraphPracticeActivity" android:exported="false" \/>/);
@@ -15,8 +15,8 @@ test('normal visible More puzzles route opens genuine non-exported Bhadra Activi
   assert.match(manifest,/<activity android:name="\.LeapPracticeActivity" android:exported="false" \/>/);
   assert.match(manifest,/<activity android:name="\.PyramidPracticeActivity" android:exported="false" \/>/);
   assert.doesNotMatch(manifest,/uses-permission|<provider|android:allowBackup="true"/);
-  assert.match(main,/content\.addView\(button\("Pulli Kolam", \(\) -> openGraph\("loop"\)\)\)/);
-  assert.match(main,/content\.addView\(button\("Aadu Puli Attam", \(\) -> openGraph\("hunt"\)\)\)/);
+  assert.match(main,/content\.addView\(button\("Pulli Kolam · புள்ளிக் கோலம் · Single-loop practice", \(\) -> openGraph\("loop"\)\)\)/);
+  assert.match(main,/content\.addView\(button\("Aadu Puli Attam · ஆடு புலி ஆட்டம் · Goat & Tiger", \(\) -> openGraph\("hunt"\)\)\)/);
 });
 test('routed Activity owns only existing V2 magic family and normal visible recovery controls',()=>{
   assert.match(magic,/page\.addView\(label\("Bhadra Ganita · भद्रगणित",20\)\)/);
