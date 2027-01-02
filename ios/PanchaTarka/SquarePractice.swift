@@ -60,9 +60,14 @@ enum SquarePractice: Sendable {
         }
     }
     func snapshotData() -> Data? {
+        // Match the other practice serializers: unchanged input produces
+        // unchanged bytes, independent of the encoder's object-key order.
+        // Existing unordered JSON records still decode through restore.
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
         switch self {
-        case .magic(let x): try? JSONEncoder().encode(x.snapshot)
-        case .pandiagonal(let x): try? JSONEncoder().encode(x.snapshot)
+        case .magic(let x): return try? encoder.encode(x.snapshot)
+        case .pandiagonal(let x): return try? encoder.encode(x.snapshot)
         }
     }
     @discardableResult
